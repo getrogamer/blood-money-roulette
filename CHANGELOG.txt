@@ -1,0 +1,24 @@
+BLOOD MONEY ROULETTE - PUBLIC BETA 0.3.9
+
+PUBLIC RELEASE PACKAGE
+- First-launch game picker remembers the selected executable on any drive.
+- Installation, controls, troubleshooting and removal instructions included.
+- Fresh settings and score; no developer gameplay logs or game assets bundled.
+- Playable binaries, source, dependency notices and file checksums included.
+
+FEATURES
+- Named target requirements with mission-specific weapons, disguises and accidents.
+- Automatic failure for wrong conditions and confirmation of correct kills.
+- Roguelike random missions, locked rolls, +1 / +5 SA scoring and saved best score.
+- Live Silent Assassin status and a compact, translucent HUD.
+- Shared firearm/melee attribution fixes, seated Fiber Wire support and
+  Curtains Down stage-death handling.
+- Interchangeable Mississippi gang conditions, with Skip Muldoon separate.
+- Welcome instructions and Discord invite; Ctrl+F7 permanently hides the
+  automatic welcome, while Ctrl+F8 opens it manually.
+
+VALIDATION
+The public binaries were compiled with the existing automated regression
+suites passing. Welcome rendering: 17/17 lines checked with the game's font
+library. Cross-machine launcher picker behavior and full mission coverage
+remain part of public beta testing. Only the inspected Steam PC build is supported.

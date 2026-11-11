@@ -1,0 +1,111 @@
+BLOOD MONEY ROULETTE
+Public Beta 0.3.9 | Windows | Steam PC edition
+
+INSTALL AND PLAY
+1. Install Hitman: Blood Money through Steam and run the unmodified game once.
+   Create or select your profile, then close the game.
+2. Right-click the downloaded ZIP and choose Extract All. Keep the extracted
+   folder somewhere writable, such as Documents. Do not run it inside the ZIP.
+3. Open the extracted folder and double-click HitmanRouletteLauncher.exe.
+   Keep HitmanRoulette.dll beside it. No game files need to be replaced.
+4. On first launch, select HitmanBloodMoney.exe in your game's installation
+   folder. Use Steam's option to browse the game's local files to find it.
+   A typical location is:
+   C:\Program Files (x86)\Steam\steamapps\common\Hitman Blood Money
+   Yours may be on another drive. The launcher remembers your selection.
+5. Select your game profile and difficulty. Professional is recommended.
+   The welcome panel should appear. In a mission, check for ROULETTE 0.3.9.
+6. For a roguelike run, press Ctrl+F9 after selecting your profile/difficulty.
+   For normal roulette, start a fresh mission and bring your Silverballer.
+
+Use this launcher each time you want to play with the mod. Steam should be
+available for your installed copy of the game. If another roulette version
+is already loaded, close the game before launching this version.
+
+CONTROLS
+Ctrl+F7  Hide the welcome screen and disable it for future launches.
+Ctrl+F8  Open/close the welcome screen manually.
+Ctrl+F9  Start a roguelike run when no run is active.
+Ctrl+F10 Show/hide the gameplay HUD. Failure messages remain visible.
+Ctrl+F11 Reroll normal roulette before any target dies. Locked in roguelike.
+Some laptop keyboards also require the Fn key to use F7-F11.
+
+HOW TO PLAY
+Each target receives a weapon or method and a required disguise. Use that
+method and wear that disguise when the target dies. Correct kills show [OK].
+A wrong method or disguise fails the mission. Finish the mission's other
+objectives and leave through a normal exit to complete it.
+
+Roguelike chooses among the 11 regular missions, excluding Death of a Showman,
+Requiem and the hideout. Each completed mission earns 1 point, or 5 points
+TOTAL with Silent Assassin. Another random mission then loads automatically.
+Requirements cannot be refreshed during the run. Death, failure, restarting,
+abandoning the mission or loading a save ends the run and clears current score.
+Your best score is kept. Runs do not resume after closing the game.
+
+The HUD shows target conditions, current disguise, Silent Assassin status,
+current score and best score. The live SA indicator is provisional; the
+game's final rating determines the score award.
+
+Weapons come from each mission's pool. Roguelike equips your Silverballer
+with its currently selected upgrades. Standard equipment is only included
+in rogue conditions when present in the starting inventory.
+On Death on the Mississippi, any gang member can satisfy one remaining gang
+row. Each row needs a separate kill. Skip Muldoon's condition is separate.
+Fire Extinguisher means a melee kill. Accident uses the game's accident flag.
+
+SAVED SETTINGS AND UPDATING
+These files are created beside the mod as needed:
+- roulette-launcher.ini: the selected game location.
+- roulette.ini: welcome-screen preference.
+- roguelike-best.txt: your best score.
+- roulette.log: diagnostic information for bug reports.
+To update, close the game and extract the new release into a new folder.
+Copy the first three files above into it to retain your settings and record.
+Do not copy an older DLL or launcher over the new release.
+To restore automatic welcome display, close the game and set Disabled=0 in
+the [Welcome] section of roulette.ini. Ctrl+F8 always opens it manually.
+If you move the game, delete roulette-launcher.ini to choose its location again.
+
+TROUBLESHOOTING / BETA LIMITATIONS
+- Only the inspected Steam 32-bit PC executable is supported. Other editions,
+  modified executables, Linux/Proton and combinations with other mods have
+  not been validated. The game and its assets are not included in this ZIP.
+- This is a public beta, not a guarantee that every kill or mission is correct.
+  Save-based run continuation is unsupported. Use fresh missions for testing.
+- No welcome panel? Try Ctrl+F8. No gameplay HUD? Try Ctrl+F10. If neither
+  appears, check roulette.log and confirm you used this folder's launcher.
+- Missing DLL? Extract the whole ZIP and keep the launcher and mod together.
+- A missing DirectX component should be addressed using the game's official
+  prerequisites. Do not download individual DLLs from unofficial DLL sites.
+- If a kill briefly shows [...], let its animation finish. Verification can
+  wait up to ten seconds of active game time; pausing does not consume it.
+- If Windows or security software blocks the launcher, review its message
+  and the file's origin. This beta is unsigned. Do not disable your antivirus.
+- A native failure screen may say "Hitman died"; the roulette HUD gives the
+  roulette failure reason.
+
+BUG REPORTS AND COMMUNITY
+For news/updates and public testing feedback, join:
+https://discord.gg/Wahw4kty3W
+
+Please report the beta version, mission, target, required weapon/disguise,
+actual weapon/disguise, what happened and what you expected. For kill issues,
+mention whether the target was seated, on stage, or in another animation.
+Attach a screenshot/video if possible and roulette.log from the mod folder.
+Copy the log soon after the issue; it appends across launches. Review it for
+anything you do not want to share before posting it.
+See BETA-TESTING.txt for a short suggested checklist.
+
+DISABLE OR UNINSTALL
+Close the game, then launch it normally through Steam to play without the mod.
+To uninstall, remove the extracted mod folder once the game is closed.
+Keep your best-score/settings files first if you want them for a later install.
+The launcher does not replace game executables, archives or graphics DLLs.
+
+PACKAGE AND SOURCE
+HitmanRouletteLauncher.exe and HitmanRoulette.dll are the playable mod.
+Source.zip includes the source, MinHook and build instructions for developers;
+players do not need to extract or compile it. SHA256SUMS.txt lists file hashes.
+See CHANGELOG.txt, WEAPON-POOLS.txt, THIRD-PARTY-NOTICES.txt and licenses/.
+This is an unofficial fan mod, not an official HITMAN release.

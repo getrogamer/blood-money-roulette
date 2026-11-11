@@ -1,0 +1,61 @@
+WEAPON AVAILABILITY AND NATIVE IDENTIFICATION
+
+Map source: HITMAPS Blood Money, retrieved October 17, 2026.
+https://www.hitmaps.com/games/blood-money
+https://api.hitmaps.com/api/games/blood-money/locations
+The live site's API supplies each mission's nodes via:
+https://api.hitmaps.com/api/games/blood-money/locations/{location-slug}/missions/{mission-slug}/nodes
+
+All thirteen mission node lists were inspected. The regular-mission weapon
+pools include mapped lethal firearms/melee weapons, including NPC-carried
+weapons. The tutorial and Requiem retain their earlier special rules.
+
+Regular mission map weapons (standard equipment and Accident added separately):
+A Vintage Year: Fire Extinguisher, SAF SMG, Shotgun, Hammer, Kitchen Knife,
+  Snub Nosed (Fernando Delgado), TMP (Manuel Delgado).
+You Better Watch Out: Kitchen Knife, SLP.40 Pistol, TMP.
+Curtains Down: Hammer, MP5, Nailer, SLP.40 Pistol, Real WWI Pistol,
+  Screwdriver (worker).
+Flatline: SLP.40 Pistol, TMP.
+A New Life: Baseball Bat, Kitchen Knife, MP7, Nailer, SLP.40 Pistol,
+  Hedge Cutter.
+The Murder of Crows: Kazo TRG, Kitchen Knife, MP9, SG552, SLP.40 Pistol,
+  Desert Eagle (Raymond Kulinsky).
+Death on the Mississippi: Bull.480, Fire Extinguisher, FN-2000, Kitchen Knife,
+  Shotgun, Shovel, Snub Nosed, Desert Eagle (Skip Muldoon).
+Till Death Do Us Part: Elephant Rifle, Shotgun, Shovel, Six Shooter.
+A House of Cards: SLP.40 Pistol, TMP, SLP.40 .S (Hendrik Schmutz),
+  RU-AP Mine (beside the ICA crate in room 701; HITMAPS node 49253).
+A Dance with the Devil: Desert Eagle, Dragunov, Meat Cleaver, MP5, MP7,
+  SLP.40 Pistol, Stiletto, Cane Sword (Vaana), FN-2000 (Martinez's suitcase).
+Amendment XXV: Kitchen Knife, M14, MP5, Nailer, SLP.40 Pistol,
+  Custom 1911 (Mark Parchezzi III), Desert Eagle (Daniel Morris).
+
+The PC-unavailable Kitchen Knife in Till Death Do Us Part is excluded,
+following the explicit HITMAPS note. The prop pistol and tranquilizer air
+rifle are nonlethal. Poisonable food/drinks are not distinct killing weapons
+in this pool. Propane/gasoline and level hazards use the generic Accident
+condition because the validated native flag identifies accident deaths,
+not the particular scenery object that caused them.
+
+The scripted RU-AP Mine in Amendment XXV (node 52979) is documented as being
+detonated by Mark Parchezzi III after the cutscene. It is not treated as an
+obtainable world weapon. A House of Cards' room 701 mine is a world pickup,
+so it remains available even when roguelike starting-inventory filtering
+does not find a mine. Its conservative one-assignment cap is unchanged.
+
+Standard equipment: Silverballer (bring it), Fiber Wire, Poison Syringe,
+RU-AP Mine. Additional selectable custom guns are not required by default.
+Roguelike includes standard gear only when the starting inventory confirms
+it; independently available world pickups are retained.
+The intended initial poison test is direct injection.
+
+Native item IDs and used-weapon variants were checked against the inspected
+Steam runtime's item-name table at 0x8021E0, rather than assuming the public
+enum has a constant offset throughout. Hammer is 201, Shovel 202, Screwdriver
+235. Used variants 313..319 are canonicalized to their original weapons.
+
+Native ABI/reference sources:
+https://github.com/OrfeasZ/Statman
+https://github.com/ReGlacier/ReHitman
+The checks prove data mapping and rule behavior, not full gameplay coverage.

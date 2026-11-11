@@ -1,0 +1,12 @@
+Use a 32-bit i686-w64-mingw32 GCC toolchain with Windows/D3D9 headers.
+The delivered build used w64devkit 2.10.0 x86 (GCC 16.2.0).
+
+From PowerShell:
+  .\build.ps1 -CompilerDirectory "C:\path\to\w64devkit\bin"
+
+Output goes into the build subfolder. Keep the EXE and DLL together.
+Close Blood Money before replacing a DLL already loaded by the game.
+
+The mod only enables on the inspected Steam executable. Native integration
+addresses must be independently verified before supporting another build.
+The isolated tests cover decision logic, not game-memory integration.

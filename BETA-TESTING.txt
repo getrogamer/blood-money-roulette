@@ -1,0 +1,51 @@
+BLOOD MONEY ROULETTE 0.3.9 - PUBLIC BETA TESTING
+
+Report feedback at https://discord.gg/Wahw4kty3W
+Installation and controls: START-HERE.txt
+
+1. FIRST LAUNCH
+   Extract the ZIP, choose your game executable and check the welcome screen.
+   Relaunch and confirm the game location is remembered.
+   Ctrl+F7 should hide the welcome screen on future launches; Ctrl+F8 should
+   still open it manually. Check that all welcome text is readable.
+
+2. NORMAL ROULETTE
+   Start a fresh mission with a Silverballer. Check target names, available
+   weapon requirements and disguise labels. Try Ctrl+F11 before any kills.
+   Complete one correct kill; expect [OK]. In a separate attempt, deliberately
+   use the wrong disguise or weapon; expect a roulette failure.
+
+3. ROGUELIKE
+   Select your profile/difficulty, then press Ctrl+F9. Confirm a regular mission
+   loads and conditions remain locked. Check inventory icons and Silverballer.
+   Complete a mission without SA: +1. Complete with SA: +5 total, not +6.
+   Confirm the next mission loads and scores remain visible. Die or fail:
+   current score should clear, best score should remain after relaunching.
+
+4. KILL VERIFICATION
+   Try different levels, guns, melee weapons, Fiber Wire, poison and accidents.
+   Particularly useful cases: seated Fernando with melee/Fiber Wire; Manuel
+   with an SMG; Flatline pistol kills; Vinnie with MP7; onstage Alvaro with
+   Silverballer. Always follow that attempt's displayed requirements.
+   On Mississippi, check that gang rows can be completed in any member order
+   while Skip Muldoon still uses his own requirement.
+
+5. HUD AND TRANSITIONS
+   Check legibility at your resolution, text wrapping, interaction prompts,
+   SA messages, large target lists, mission exits and multiple consecutive maps.
+
+BUG REPORT TEMPLATE
+Version: 0.3.9 public beta
+Game edition / other installed mods:
+Mission and target:
+Required weapon/method and disguise:
+Actual weapon/method and disguise:
+Target standing, seated, on stage, or other animation:
+Steps to reproduce:
+Expected / actual result:
+Screenshot or video:
+roulette.log attached:
+
+Automated checks cover core rules and native integration fixtures. The welcome
+text has also been rendered using the game's font library. Public playtesting
+is still needed for complete mission, animation and compatibility coverage.

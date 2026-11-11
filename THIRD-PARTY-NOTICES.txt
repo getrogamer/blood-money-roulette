@@ -1,0 +1,22 @@
+Blood Money Roulette public beta 0.3.9
+
+MinHook: https://github.com/TsudaKageyu/minhook
+Copyright (C) 2009-2017 Tsuda Kageyu. BSD-style license.
+The linked library source and full license are included in Source.zip and
+licenses/MinHook.txt.
+
+Statman: https://github.com/OrfeasZ/Statman
+Copyright (c) 2015 Orfeas Zafeiris. MIT license.
+Signature patterns, ABI information and the D3D9 hooking approach were
+adapted from its Blood Money module. Full license: licenses/Statman.txt.
+
+ReHitman: https://github.com/ReGlacier/ReHitman
+Reference for reverse-engineered game fields and virtual methods. No game
+assets or game executable are distributed in this package.
+
+This is an unofficial user mod. HITMAN and the original game belong to
+their respective owners.
+
+HITMAPS: https://www.hitmaps.com/games/blood-money
+Mission weapon availability derived from the public HITMAPS map nodes.
+See WEAPON-POOLS.txt. No map artwork or full API responses are bundled.

@@ -1,0 +1,13 @@
+/build/
+*.o
+*.exe
+*.dll
+*.log
+*.ini
+*.tmp
+*.bmp
+roguelike-best.txt
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini

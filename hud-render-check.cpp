@@ -5,13 +5,23 @@
 #include <d3dx9core.h>
 #include <cstdio>
 #include <fstream>
+#include <filesystem>
 #include <vector>
 #include <cstring>
 #include "hud_layout.hpp"
 #include "welcome.hpp"
 using CreateFontFn=HRESULT(WINAPI*)(IDirect3DDevice9*,INT,UINT,UINT,UINT,BOOL,DWORD,DWORD,DWORD,DWORD,LPCSTR,ID3DXFont**);
-int main(int argc,char**) {
-    const bool welcome=argc>1;
+int main(int argc,char** argv) {
+    const bool welcome = argc > 1 && std::strcmp(argv[1], "welcome") == 0;
+    const int folderIndex = welcome ? 2 : 1;
+    const auto gameFolder = argc > folderIndex
+        ? std::filesystem::absolute(argv[folderIndex]) : std::filesystem::current_path();
+    const auto fontLibrary = gameFolder / "d3dx9_27.dll";
+    auto dll = LoadLibraryW(fontLibrary.c_str());
+    if (!dll) {
+        std::fprintf(stderr, "Pass the Blood Money installation folder containing d3dx9_27.dll.\n");
+        return 2;
+    }
     const auto instance=GetModuleHandleW(nullptr);
     WNDCLASSW wc{};wc.lpfnWndProc=DefWindowProcW;wc.hInstance=instance;wc.lpszClassName=L"RouletteRenderCheck";
     RegisterClassW(&wc);
@@ -21,7 +31,6 @@ int main(int argc,char**) {
     pp.BackBufferWidth=900;pp.BackBufferHeight=480;pp.BackBufferFormat=D3DFMT_X8R8G8B8;
     IDirect3DDevice9* dev=nullptr;
     if(!api || FAILED(api->CreateDevice(0,D3DDEVTYPE_HAL,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&dev)))return 1;
-    auto dll=LoadLibraryW(L"D:\\SteamLibrary\\steamapps\\common\\Hitman Blood Money\\d3dx9_27.dll");
     auto raw=GetProcAddress(dll,"D3DXCreateFontA");CreateFontFn create=nullptr;std::memcpy(&create,&raw,sizeof(create));
     ID3DXFont* font=nullptr;
     if(!create || FAILED(create(dev,18,0,FW_SEMIBOLD,1,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,
@@ -37,13 +46,14 @@ int main(int argc,char**) {
         RECT line{10,10+(int)i*45,850,50+(int)i*45};
         int drawn=font->DrawTextA(nullptr,sample,-1,&line,flags[i],0xFFFFFFFF);
         std::printf("flags=%08lX measure=%ldx%ld height=%d drawn=%d\n",flags[i],measure.right-measure.left,measure.bottom-measure.top,height,drawn);
-        if(i==0)good=drawn;if(i==1)bad=drawn;
+        if(i==0)good=drawn;
+        if(i==1)bad=drawn;
     }
     SIZE extent{};
     const BOOL measured=GetTextExtentPoint32A(font->GetDC(),sample,(int)std::strlen(sample),&extent);
     std::printf("GDI extent: success=%d width=%ld height=%ld\n",measured,extent.cx,extent.cy);
     std::vector<std::string> fixedLines{
-        "ROULETTE 0.3.6 | ROGUELIKE", "A Vintage Year | Score 0 | Best 1",
+        "ROULETTE 0.3.11 | ROGUELIKE", "A Vintage Year | Score 0 | Best 1",
         "Silent Assassin: POSSIBLE", sample, "Wearing: Guard", "Ctrl+F10 HUD | Reroll locked"};
     if(welcome){
         fixedLines.clear();
@@ -85,7 +95,10 @@ int main(int argc,char**) {
             captured=bool(output);cpu->UnlockRect();
         }
     }
-    if(cpu)cpu->Release();if(rt)rt->Release();font->Release();dev->Release();api->Release();DestroyWindow(window);
+    if(cpu)cpu->Release();
+    if(rt)rt->Release();
+    font->Release();dev->Release();api->Release();DestroyWindow(window);
+    FreeLibrary(dll);
     std::printf("normalDraw=%d rejectedFlagDraw=%d capture=%d productionTextPixels=%u\n",good,bad,captured,textPixels);
     return good>0 && measured && extent.cx>0 && captured && textPixels>100 &&
         fixedDraws==(int)fixedLines.size() && textY<=480 && longWidth>shortWidth && shortWidth>0?0:3;

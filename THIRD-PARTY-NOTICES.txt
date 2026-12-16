@@ -1,4 +1,4 @@
-Blood Money Roulette public beta 0.3.9
+Blood Money Roulette public beta 0.3.11
 
 MinHook: https://github.com/TsudaKageyu/minhook
 Copyright (C) 2009-2017 Tsuda Kageyu. BSD-style license.

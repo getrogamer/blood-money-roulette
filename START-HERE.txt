@@ -1,5 +1,5 @@
 BLOOD MONEY ROULETTE
-Public Beta 0.3.9 | Windows | Steam PC edition
+Public Beta 0.3.11 | Windows | Steam PC edition
 
 INSTALL AND PLAY
 1. Install Hitman: Blood Money through Steam and run the unmodified game once.
@@ -14,10 +14,11 @@ INSTALL AND PLAY
    C:\Program Files (x86)\Steam\steamapps\common\Hitman Blood Money
    Yours may be on another drive. The launcher remembers your selection.
 5. Select your game profile and difficulty. Professional is recommended.
-   The welcome panel should appear. In a mission, check for ROULETTE 0.3.9.
+   The welcome panel should appear. In a mission, check for ROULETTE 0.3.11.
 6. For a roguelike run, press Ctrl+F9 after selecting your profile/difficulty.
    For normal roulette, start a fresh mission and bring your Silverballer.
 
+The launcher opens Blood Money through Steam and keeps your game's display mode.
 Use this launcher each time you want to play with the mod. Steam should be
 available for your installed copy of the game. If another roulette version
 is already loaded, close the game before launching this version.

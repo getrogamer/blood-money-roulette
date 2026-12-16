@@ -14,6 +14,13 @@ void Expect(const char* label, bool result) {
 
 int main() {
     using namespace roulette_rogue;
+    Expect("decimal score with Windows newline", ParseBestScore(" 51\r\n") == 51);
+    Expect("maximum score", ParseBestScore("4294967295") == 4294967295u);
+    Expect("overflow rejected", ParseBestScore("4294967296") == 0);
+    Expect("negative unsigned wrap rejected", ParseBestScore("-18446744073709551615") == 0);
+    Expect("trailing data rejected", ParseBestScore("25\n12") == 0);
+    Expect("empty file", ParseBestScore("") == 0);
+    Expect("embedded null rejected", ParseBestScore(std::string_view("2\0x",3)) == 0);
     RunState run(12);
     Expect("saved best loaded with inactive zero-score run", !run.Active() && run.Score() == 0 && run.Best() == 12);
     Expect("normal roulette may reroll when rogue inactive", run.CanReroll());

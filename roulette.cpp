@@ -34,6 +34,7 @@
 #include "sa_status.hpp"
 #include "hud_layout.hpp"
 #include "welcome.hpp"
+#include "startup_status.hpp"
 
 // Runtime integration for the Steam x86 build. All entry points are signature checked.
 using U = uintptr_t;
@@ -101,9 +102,11 @@ static void Log(const char* format,...) {
 static uint32_t LoadBestScore() {
     FILE* file=_wfopen((modDir+L"roguelike-best.txt").c_str(),L"rb");
     if(!file)return 0;
-    unsigned long long value=0;char extra=0;
-    const int parsed=fscanf(file,"%llu %c",&value,&extra);fclose(file);
-    return parsed==1 && value<=UINT32_MAX?(uint32_t)value:0;
+    char buffer[128];
+    const size_t count = fread(buffer, 1, sizeof(buffer), file);
+    const bool complete = feof(file) && !ferror(file);
+    fclose(file);
+    return complete ? roulette_rogue::ParseBestScore({buffer, count}) : 0;
 }
 static void SaveBestScore() {
     const auto temporary=modDir+L"roguelike-best.tmp",destination=modDir+L"roguelike-best.txt";
@@ -591,6 +594,7 @@ static void __fastcall OnFrame(void* level,void*) {
     if(playerDead && rogueRun.GetPhase()==roulette_rogue::Phase::Playing && activeLevel==(U)level)
         EndRogueRun("47 died");
     if(activeLevel!=(U)level||activePlayer!=player){
+        rerollRequested=false;
         activeLevel=(U)level;activePlayer=player;ready=false;setupFrames=0;
         completionFinished=false;
         targets.clear();killEvents.clear();deathEvents.clear();operaCommits.clear();projectileCommits.clear();failed=false;failInvoked=false;locked=false;completionPending=false;
@@ -632,15 +636,15 @@ static void __fastcall OnScene(void* object,void*,const char* name) {
         Lock lock;
         scene=name?name:"";
         ++sceneEpoch;
-        auto lower=Lower(scene);
+        rerollRequested=false;
         if(rogueRun.GetPhase()==roulette_rogue::Phase::Playing && !nativeCompletionBusy)
             EndRogueRun("mission restarted or abandoned");
         if(rogueRun.GetPhase()==roulette_rogue::Phase::Loading && missionQueueSubmitted && !queueDispatchBusy)
             EndRogueRun("mission loading was interrupted");
         showWelcome=!welcomeDisabled && !IsMainScene() && !rogueRun.Active();
-        if(lower.find("_main")!=std::string::npos){
-            if(lastMission!=lower)assignments.clear();
-            lastMission=lower;
+        if(IsMainScene()){
+            if(!roulette_native::NativeScenePathMatches(lastMission.c_str(),scene.c_str()))assignments.clear();
+            lastMission=scene;
         }
         targets.clear();killEvents.clear();deathEvents.clear();operaCommits.clear();projectileCommits.clear();outfits.clear();methods.clear();
         ready=false;failed=false;failInvoked=false;locked=false;completionPending=false;completionFinished=false;activeLevel=0;activePlayer=0;setupFrames=0;
@@ -833,7 +837,7 @@ static void __fastcall OnWeaponImpact(void* victim,void*,void* impact) {
 static void __fastcall OnComplete(void* level,void*) {
     {
         Lock lock;
-        if(nativeCompletionBusy || rogueRun.GetPhase()==roulette_rogue::Phase::Loading ||
+        if(completionFinished || nativeCompletionBusy || rogueRun.GetPhase()==roulette_rogue::Phase::Loading ||
            rogueRun.GetPhase()==roulette_rogue::Phase::AwaitingNext)return;
         if(rogueRun.GetPhase()==roulette_rogue::Phase::Playing && activeLevel!=(U)level)return;
         if(IsMainScene() && !ready){
@@ -867,7 +871,7 @@ static int __fastcall OnSpecialRating(void* manager,void*,void* stats) {
 }
 static void CompleteVerifiedMission(void* level) {
     Lock lock;
-    if(nativeCompletionBusy)return;
+    if(completionFinished || nativeCompletionBusy)return;
     // Duplicate native completion calls must not replay scoring or results.
     if(rogueRun.GetPhase()==roulette_rogue::Phase::AwaitingNext ||
        rogueRun.GetPhase()==roulette_rogue::Phase::Loading)return;
@@ -875,9 +879,12 @@ static void CompleteVerifiedMission(void* level) {
     const int completedMission=roulette_pool::MissionIndex(scene);
     const uint64_t serial=rogueRun.MissionSerial();
     finalRatingKnown=false;finalSilentAssassin=false;nativeCompletionBusy=true;
+    const auto completedEpoch = sceneEpoch;
+    completionPending = false;
     origComplete(level);
-    nativeCompletionBusy=false;completionFinished=true;
-    if(finalRatingKnown){
+    nativeCompletionBusy=false;
+    completionFinished = sceneEpoch == completedEpoch;
+    if(completionFinished && finalRatingKnown){
         saMessage=finalSilentAssassin?"Silent Assassin: ACHIEVED":"Silent Assassin: NOT ACHIEVED";
         saColor=finalSilentAssassin?0xFF73E6AA:0xFFFF7777;
     }
@@ -907,6 +914,7 @@ static void __fastcall OnSaveLoad(void* level,void*,void* stream,bool saving) {
     if(!saving){
         Lock lock;
         ++sceneEpoch;
+        rerollRequested=false;
         const auto nativeScene=roulette_native::ReadNativeSceneState();
         // Fresh scene deserialization also calls this method. DB+5 is set only
         // when the engine is restoring a saved stream, including during loading.
@@ -964,7 +972,8 @@ static void DrawPanel(IDirect3DDevice9* dev) {
             }
         }
         if(a&&!panelKeyDown)showOverlay=!showOverlay.load();
-        if(b&&!rerollKeyDown)rerollRequested=true;
+        if(b && !rerollKeyDown && ready && !failed && !completionFinished && !completionPending)
+            rerollRequested=true;
         if(c&&!rogueKeyDown){rogueRequested=true;showOverlay=true;showWelcome=false;}
         panelKeyDown=a;rerollKeyDown=b;rogueKeyDown=c;welcomeKeyDown=d;disableWelcomeKeyDown=e;
     }
@@ -982,7 +991,7 @@ static void DrawPanel(IDirect3DDevice9* dev) {
         for(const auto& line:RouletteWelcome::Lines)lines.push_back({line.text,line.color});
         if(!welcomeSaveError.empty())lines.push_back({welcomeSaveError,0xFFFF7777});
     } else {
-    lines.push_back({std::string("ROULETTE 0.3.9 | ")+(failed?"FAILED":rogueRun.Active()?"ROGUELIKE":"NORMAL"),failed?0xFFFF6767u:0xFFFFCC66u});
+    lines.push_back({std::string("ROULETTE 0.3.11 | ")+(failed?"FAILED":rogueRun.Active()?"ROGUELIKE":"NORMAL"),failed?0xFFFF6767u:0xFFFFCC66u});
     lines.push_back({RouletteNames::Mission(scene)+"  |  Score "+std::to_string(rogueRun.Score())+"  |  Best "+std::to_string(rogueRun.Best()),0xFFFFCC66});
     lines.push_back({saMessage,saColor});
     if(ready){
@@ -1035,6 +1044,7 @@ static void DrawPanel(IDirect3DDevice9* dev) {
     dev->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_SELECTARG1);dev->SetTextureStageState(0,D3DTSS_ALPHAARG1,D3DTA_DIFFUSE);
     dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,quad,sizeof(Vertex));
     int textY=y+8;
+    bool drewText = false;
     for(const auto& line:lines){
         const int height=LineHeight(line,textWidth,size+1);
         RECT rectangle{x+10,textY,x+10+textWidth,textY+height};
@@ -1042,10 +1052,24 @@ static void DrawPanel(IDirect3DDevice9* dev) {
             RECT outline=rectangle;OffsetRect(&outline,offset.x,offset.y);
             font->DrawTextA(nullptr,line.text.c_str(),-1,&outline,RouletteHud::TextFlags,0xFF05070A);
         }
-        font->DrawTextA(nullptr,line.text.c_str(),-1,&rectangle,RouletteHud::TextFlags,line.color);
+        if (font->DrawTextA(nullptr,line.text.c_str(),-1,&rectangle,RouletteHud::TextFlags,line.color) > 0)
+            drewText = true;
         textY+=height;
     }
     state->Apply();state->Release();
+    static bool loggedDisplay = false;
+    if (drewText && !loggedDisplay) {
+        IDirect3DSwapChain9* chain = nullptr;
+        if (SUCCEEDED(dev->GetSwapChain(0, &chain))) {
+            D3DPRESENT_PARAMETERS display{};
+            if (SUCCEEDED(chain->GetPresentParameters(&display))) {
+                Log("HUD: panel drawn, %s %ux%u", display.Windowed ? "windowed" : "fullscreen",
+                    display.BackBufferWidth, display.BackBufferHeight);
+                loggedDisplay = true;
+            }
+            chain->Release();
+        }
+    }
 }
 static HRESULT WINAPI OnEndScene(IDirect3DDevice9* dev) {
     if(createFont)DrawPanel(dev);
@@ -1114,26 +1138,37 @@ static void EnsureOperaDamageHook() {
 }
 template<class Fn> static Fn Procedure(HMODULE module,const char* name) {FARPROC raw=GetProcAddress(module,name);Fn fn=nullptr;static_assert(sizeof(fn)==sizeof(raw));memcpy(&fn,&raw,sizeof(fn));return fn;}
 static bool HookGraphics() {
-    HMODULE d3d=nullptr;
-    for(unsigned attempt=0;attempt<200&&!d3d;attempt++){d3d=GetModuleHandleW(L"d3d9.dll");if(!d3d)Sleep(100);}
-    if(!d3d)return false;
-    auto make=Procedure<IDirect3D9*(WINAPI*)(UINT)>(d3d,"Direct3DCreate9");if(!make)return false;
-    IDirect3D9* api=make(D3D_SDK_VERSION);if(!api)return false;
-    WNDCLASSW wc{};wc.lpfnWndProc=DefWindowProcW;wc.hInstance=selfModule;wc.lpszClassName=L"BloodMoneyRouletteProbe";RegisterClassW(&wc);
-    HWND window=CreateWindowW(wc.lpszClassName,L"",WS_OVERLAPPED,0,0,32,32,nullptr,nullptr,selfModule,nullptr);
-    D3DPRESENT_PARAMETERS p{};p.Windowed=TRUE;p.SwapEffect=D3DSWAPEFFECT_DISCARD;p.hDeviceWindow=window;
-    IDirect3DDevice9* dev=nullptr;
-    HRESULT hr=api->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_HAL,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&p,&dev);
-    bool ok=false;
-    if(SUCCEEDED(hr)&&dev){U* table=*(U**)dev;ok=Hook(table[42],(void*)OnEndScene,(void**)&origEndScene)&&Hook(table[16],(void*)OnReset,(void**)&origReset);dev->Release();}
-    if(window)DestroyWindow(window);
-    UnregisterClassW(wc.lpszClassName,selfModule);api->Release();return ok;
+    // Glacier's Steam x86 renderer owns the texture manager and its device.
+    // Use the game device even when it already holds exclusive fullscreen.
+    constexpr U renderGlobal = 0x008ABA30;
+    constexpr U deviceWrapperTable = 0x0076319C;
+    for (unsigned attempt = 0; attempt < 300; ++attempt) {
+        const U renderer = Read(renderGlobal);
+        const U textures = renderer ? Read(renderer + 0x14) : 0;
+        const U wrapper = textures ? Read(textures + 0x22004) : 0;
+        if (Read(wrapper) == deviceWrapperTable) {
+            const U device = Read(wrapper + 4);
+            const U endScene = VFunc(device, 42);
+            const U reset = VFunc(device, 16);
+            if (endScene && reset) {
+                Log("GRAPHICS: using the game's active Direct3D 9 device");
+                if (Hook(endScene, (void*)OnEndScene, (void**)&origEndScene)
+                    && Hook(reset, (void*)OnReset, (void**)&origReset)) return true;
+                Log("GRAPHICS: could not initialize EndScene or Reset for the game device");
+                return false;
+            }
+        }
+        Sleep(100);
+    }
+    Log("GRAPHICS: the supported game renderer did not expose a device within 30 seconds");
+    return false;
 }
 static DWORD WINAPI Initialize(void*) {
+    static RouletteStartupStatus startup(GetCurrentProcessId());
     wchar_t path[MAX_PATH];GetModuleFileNameW(selfModule,path,MAX_PATH);
     modDir=path;modDir=modDir.substr(0,modDir.find_last_of(L"\\/")+1);
     logFile=_wfopen((modDir+L"roulette.log").c_str(),L"a");
-    Log("Hitman Roulette 0.3.9 initializing pid=%lu",GetCurrentProcessId());
+    Log("Hitman Roulette 0.3.11 initializing pid=%lu",GetCurrentProcessId());
     welcomeDisabled=GetPrivateProfileIntW(L"Welcome",L"Disabled",0,(modDir+L"roulette.ini").c_str())!=0;
     showWelcome=!welcomeDisabled;
     Log("WELCOME: automatic display %s",welcomeDisabled?"disabled":"enabled");
@@ -1179,12 +1214,13 @@ static DWORD WINAPI Initialize(void*) {
     if(!Hook(frame,(void*)OnFrame,(void**)&origFrame)||!Hook(load,(void*)OnScene,(void**)&origScene)||!Hook(kill,(void*)OnKill,(void**)&origKill)||!Hook(death,(void*)OnDeath,(void**)&origDeath)||!Hook(earlyCombat,(void*)OnEarlyCombat,(void**)&origEarlyCombat)||!Hook(bulletDamage,(void*)OnBulletDamage,(void**)&origBulletDamage)||!Hook(otherDamage,(void*)OnOtherDamage,(void**)&origOtherDamage)||!Hook(weaponImpact,(void*)OnWeaponImpact,(void**)&origWeaponImpact)||!Hook(complete,(void*)OnComplete,(void**)&origComplete)||!Hook(fail,(void*)OnNativeFailure,(void**)&origFail)||!Hook(specialRating,(void*)OnSpecialRating,(void**)&origSpecialRating)||!Hook(saveLoad,(void*)OnSaveLoad,(void**)&origSaveLoad)||!HookGraphics())goto hookError;
     if(MH_EnableHook(MH_ALL_HOOKS)!=MH_OK)goto hookError;
     Log("READY: all hooks enabled. Ctrl+F9 roguelike; Ctrl+F10 panel; Ctrl+F11 normal-mode reroll.");
+    SetEvent(startup.ready);
     return 0;
 hookError:
     MH_DisableHook(MH_ALL_HOOKS);MH_Uninitialize();
 error:
     Log("ERROR: compatibility or hook initialization failed; roulette is NOT active.");
-    MessageBoxW(nullptr,L"Roulette could not initialize safely. No roulette rules are active. See roulette.log beside the launcher.",L"Hitman Roulette",MB_OK|MB_ICONERROR);
+    SetEvent(startup.failed);
     return 1;
 }
 BOOL WINAPI DllMain(HINSTANCE module,DWORD reason,LPVOID) {

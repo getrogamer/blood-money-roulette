@@ -3,14 +3,26 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cstdint>
 #include <limits>
+#include <string_view>
 
 namespace roulette_rogue {
 
 inline constexpr int NoMission = -1;
 inline constexpr std::array<int, 11> RegularMissions{{1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12}};
 using Score = std::uint32_t;
+inline Score ParseBestScore(std::string_view text) {
+    constexpr auto whitespace = " \t\r\n\f\v";
+    const auto first = text.find_first_not_of(whitespace);
+    if (first == std::string_view::npos) return 0;
+    const char* end = text.data() + text.find_last_not_of(whitespace) + 1;
+    Score value = 0;
+    const auto result = std::from_chars(text.data() + first, end, value);
+    return result.ec == std::errc{} && result.ptr == end ? value : 0;
+}
+
 enum class Phase { Inactive, Loading, Playing, AwaitingNext };
 
 struct Award {

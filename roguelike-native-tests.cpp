@@ -36,6 +36,12 @@ void CheckWhitelist() {
     Expect("native mission IDs exactly cover the eleven regular missions", actualIds == expected);
     Expect("native paths contain no duplicates", actualPaths.size() == 11);
     Expect("native mission entries contain no duplicates", std::size(NativeRegularMissions) == 11);
+    Expect("restart retains the same scene across engine path formats",
+           NativeScenePathMatches("SCENES\\M11\\M11_main.gms", "m11/m11_main"));
+    Expect("different missions have different rolls",
+           !NativeScenePathMatches("M11/M11_main.gms", "SCENES\\M12\\M12_main.gms"));
+    Expect("preparation is distinct from gameplay",
+           !NativeScenePathMatches("M11/M11_Premission", "M11/M11_main.gms"));
 
     // These all return before accessing native memory or calling native code.
     const char* rejected[] = {

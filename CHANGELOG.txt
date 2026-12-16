@@ -1,4 +1,16 @@
-BLOOD MONEY ROULETTE - PUBLIC BETA 0.3.9
+BLOOD MONEY ROULETTE - PUBLIC BETA 0.3.11
+
+FIXES SINCE THE LOCAL 0.3.10 BUILD
+- A menu hotkey or pending reroll cannot change the next mission's roll.
+- Restarting with an equivalent scene path keeps the assigned conditions.
+- Duplicate completion callbacks no longer replay results in normal mode.
+- Invalid or overflowing best scores are rejected.
+- The HUD test accepts the installed game's folder on any drive.
+
+FULLSCREEN AND STEAM STARTUP
+- The HUD uses Blood Money's active Direct3D 9 device in fullscreen or windowed mode.
+- The launcher opens the Steam game by app ID and waits for Roulette to initialize.
+- The first HUD draw records the display mode and resolution in roulette.log.
 
 PUBLIC RELEASE PACKAGE
 - First-launch game picker remembers the selected executable on any drive.

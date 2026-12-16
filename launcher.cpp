@@ -18,6 +18,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "startup_status.hpp"
 
 namespace fs = std::filesystem;
 namespace {
@@ -151,16 +152,17 @@ void RequireX86(const fs::path& path) {
 }
 
 DWORD StartGame(const fs::path& gamePath) {
-    std::wstring command = L"\"" + gamePath.wstring() + L"\"";
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-    PROCESS_INFORMATION info{};
-    if (!CreateProcessW(gamePath.c_str(), command.data(), nullptr, nullptr, FALSE, 0,
-                        nullptr, gamePath.parent_path().c_str(), &startup, &info))
-        WinFail(L"Could not start Hitman: Blood Money.");
-    Handle process(info.hProcess);
-    Handle thread(info.hThread);
-    return info.dwProcessId;
+    auto opened = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open",
+        L"steam://rungameid/6860", nullptr, nullptr, SW_SHOWNORMAL));
+    if (opened <= 32)
+        Fail(L"Windows could not open Steam. Start Blood Money from your Steam library, then reopen Roulette.");
+    const ULONGLONG deadline = GetTickCount64() + 120000;
+    do {
+        if (DWORD pid = FindGame(gamePath)) return pid;
+        Sleep(250);
+    } while (GetTickCount64() < deadline);
+    Fail(L"Steam did not start the selected Blood Money installation within two minutes.\n\n"
+         L"Check Steam for a sign-in or launch prompt. If you moved the game, select it with --game.");
 }
 
 Handle OpenGame(DWORD pid, const fs::path& expected) {
@@ -281,7 +283,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
                         L"--game PATH is also accepted. On first launch, select HitmanBloodMoney.exe.\n"
                         L"The selected location is remembered beside the launcher.\n\n"
                         L"The launcher starts or attaches to that exact game, then loads the adjacent "
-                        L"HitmanRoulette.dll. --silent suppresses the success message.",
+                        L"HitmanRoulette.dll. --silent suppresses the settings-write warning.",
                         kTitle, MB_OK | MB_ICONINFORMATION);
             return 0;
         }
@@ -337,15 +339,22 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         const bool wasRunning = pid != 0;
         if (!pid) pid = StartGame(game);
         Handle process = OpenGame(pid, game);
+        RouletteStartupStatus status(pid);
+        if (!status.ready || !status.failed) WinFail(L"Could not monitor Roulette startup.");
         // A loaded mod may already have replaced the SceneLoad prologue with
         // its hook. Check existing games before waiting for original bytes.
         if (!(wasRunning && AlreadyLoaded(pid, dll))) {
             WaitUntilUnpacked(process.value);
             if (!AlreadyLoaded(pid, dll)) Inject(process.value, pid, dll);
         }
+        HANDLE states[] = { status.ready, status.failed, process.value };
+        const DWORD result = WaitForMultipleObjects(3, states, FALSE, 60000);
         ReleaseMutex(mutex.value);
-        if (!silent) MessageBoxW(nullptr, L"Roulette is loaded in Hitman: Blood Money.\n\n"
-                                  L"Look for the roulette panel in the game.", kTitle, MB_OK | MB_ICONINFORMATION);
+        if (result == WAIT_OBJECT_0 + 1)
+            Fail(L"Roulette could not initialize. See roulette.log beside this launcher for the failed check.");
+        if (result == WAIT_OBJECT_0 + 2) Fail(L"Blood Money closed during Roulette startup.");
+        if (result == WAIT_FAILED) WinFail(L"Could not monitor Roulette startup.");
+        if (result != WAIT_OBJECT_0) Fail(L"Roulette did not confirm startup within one minute. Check roulette.log.");
         return 0;
     } catch (const Failure& error) {
         MessageBoxW(nullptr, error.message.c_str(), kTitle, MB_OK | MB_ICONERROR);

@@ -18,9 +18,11 @@ INSTALL AND PLAY
 6. For a roguelike run, press Ctrl+F9 after selecting your profile/difficulty.
    For normal roulette, start a fresh mission and bring your Silverballer.
 
-Use this launcher each time you want to play with the mod. Steam should be
-available for your installed copy of the game. If another roulette version
-is already loaded, close the game before launching this version.
+Use this launcher each time you want to play with the mod. Steam opens
+the game and Roulette waits up to two minutes. Accept any Steam prompts.
+If Steam does not open the game, start Blood Money from your Steam Library.
+Once the game is running, open HitmanRouletteLauncher.exe again.
+Close the game before switching between versions of Roulette.
 
 CONTROLS
 Ctrl+F7  Hide the welcome screen and disable it for future launches.

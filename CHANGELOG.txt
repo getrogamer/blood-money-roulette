@@ -1,5 +1,10 @@
 BLOOD MONEY ROULETTE - PUBLIC BETA 0.3.9
 
+STEAM LAUNCH FIX FOR 0.3.9
+- The launcher now opens Steam's Blood Money shortcut (app 6860) and waits
+  up to two minutes for the selected game. An open game can still be used.
+- The gameplay DLL and saved settings format are unchanged.
+
 PUBLIC RELEASE PACKAGE
 - First-launch game picker remembers the selected executable on any drive.
 - Installation, controls, troubleshooting and removal instructions included.

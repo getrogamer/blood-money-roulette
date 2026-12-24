@@ -4,20 +4,20 @@ An unofficial roulette and roguelike mod for **Hitman: Blood Money**, designed p
 
 Each target gets a required weapon or kill method and disguise. Complete the conditions to progress; using the wrong method or disguise fails the mission.
 
-**Public beta: 0.3.9.** Full mission and compatibility testing is ongoing.
+**0.3.9 public beta with the Steam launch fix** Full mission and compatibility testing is ongoing.
 
 ## Download and install
 
-1. [Download the 0.3.9 beta ZIP](releases/Blood-Money-Roulette-0.3.9-Beta.zip) using GitHub's download button. Download the release ZIP rather than the repository's source ZIP to get the compiled mod.
+1. [Download the 0.3.9 Steam fix](releases/Blood-Money-Roulette-0.3.9-Steam-Fix.zip) using GitHub's download button. Download the release ZIP rather than the repository's source ZIP to get the compiled mod.
 2. Install the Steam PC edition of Hitman: Blood Money and run it once to create or select your profile. Close the game.
 3. Extract the entire beta ZIP to a writable folder, such as Documents.
 4. Run **HitmanRouletteLauncher.exe**. Keep **HitmanRoulette.dll** beside it.
 5. Select **HitmanBloodMoney.exe** in your game's installation folder when prompted. The launcher remembers the location. No game files need replacing.
 6. Select your profile and difficulty. Start a fresh mission for normal roulette, or press **Ctrl+F9** for roguelike.
 
-Use the mod launcher whenever you want to play roulette. To play without it, close the game and launch normally through Steam.
+The launcher opens Blood Money through Steam and waits up to two minutes for the game. Use the mod launcher whenever you want to play roulette. To play without it, close the game and launch normally through Steam.
 
-[Full installation guide, troubleshooting and uninstall instructions](START-HERE.txt) · [File checksum](releases/Blood-Money-Roulette-0.3.9-Beta.zip.sha256)
+[Full installation guide, troubleshooting and uninstall instructions](START-HERE.txt) · [File checksum](releases/Blood-Money-Roulette-0.3.9-Steam-Fix.zip.sha256)
 
 ## Modes and features
 

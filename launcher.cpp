@@ -151,16 +151,28 @@ void RequireX86(const fs::path& path) {
 }
 
 DWORD StartGame(const fs::path& gamePath) {
-    std::wstring command = L"\"" + gamePath.wstring() + L"\"";
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-    PROCESS_INFORMATION info{};
-    if (!CreateProcessW(gamePath.c_str(), command.data(), nullptr, nullptr, FALSE, 0,
-                        nullptr, gamePath.parent_path().c_str(), &startup, &info))
-        WinFail(L"Could not start Hitman: Blood Money.");
-    Handle process(info.hProcess);
-    Handle thread(info.hThread);
-    return info.dwProcessId;
+    // Use Steam's own Blood Money shortcut. The protocol handler can exit
+    // before the game starts, so its PID is never the game PID.
+    SHELLEXECUTEINFOW launch{};
+    launch.cbSize = sizeof(launch);
+    launch.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+    launch.lpVerb = L"open";
+    launch.lpFile = L"steam://rungameid/6860";
+    launch.nShow = SW_SHOWNORMAL;
+    if (!ShellExecuteExW(&launch))
+        WinFail(L"Windows could not open the Steam shortcut. Start Hitman: Blood Money "
+                L"from your Steam Library, then run Roulette again with the game open.");
+
+    // Allow time for Steam sign-in, cloud sync and launch options.
+    const ULONGLONG deadline = GetTickCount64() + 120000;
+    do {
+        if (DWORD pid = FindGame(gamePath)) return pid;
+        Sleep(250);
+    } while (GetTickCount64() < deadline);
+    Fail(L"Steam did not start the selected game within two minutes:\n" + gamePath.wstring() +
+         L"\n\nCheck Steam for a prompt. Start Blood Money from your Library and run "
+         L"Roulette again while the game is open. If the path above is wrong, "
+         L"remove roulette-launcher.ini beside this launcher and select the installed game.");
 }
 
 Handle OpenGame(DWORD pid, const fs::path& expected) {
@@ -280,7 +292,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             MessageBoxW(nullptr, L"HitmanRouletteLauncher.exe [game folder or executable] [--silent]\n\n"
                         L"--game PATH is also accepted. On first launch, select HitmanBloodMoney.exe.\n"
                         L"The selected location is remembered beside the launcher.\n\n"
-                        L"The launcher starts or attaches to that exact game, then loads the adjacent "
+                        L"The launcher starts Blood Money through Steam or uses the selected game "
+                        L"if it is already running, then loads the adjacent "
                         L"HitmanRoulette.dll. --silent suppresses the success message.",
                         kTitle, MB_OK | MB_ICONINFORMATION);
             return 0;
